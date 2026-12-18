@@ -23,3 +23,8 @@ const bridge: ZplBridge = {
 };
 
 contextBridge.exposeInMainWorld('zpl', bridge);
+
+// Lets the stylesheet adapt per OS (e.g. the macOS traffic-light spacer).
+window.addEventListener('DOMContentLoaded', () => {
+  document.documentElement.dataset.platform = process.platform;
+});

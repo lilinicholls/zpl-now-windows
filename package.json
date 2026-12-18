@@ -2,13 +2,14 @@
   "name": "zpl-label-editor",
   "private": true,
   "version": "0.1.0",
-  "description": "Offline ZPL label designer for Zebra thermal printers (macOS)",
+  "description": "Offline ZPL label designer for Zebra thermal printers",
   "type": "module",
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "dist:win": "npm run build && electron-builder --win portable --x64"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
@@ -30,9 +31,40 @@
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.5.0",
     "electron": "^36.4.0",
+    "electron-builder": "^26.18.0",
     "playwright-core": "^1.60.0",
     "typescript": "^5.8.0",
     "vite": "^6.3.5",
     "vite-plugin-electron": "^0.29.0"
+  },
+  "productName": "ZPL Label Editor",
+  "author": "XWBarton",
+  "build": {
+    "appId": "com.xwbarton.zpllabeleditor",
+    "productName": "ZPL Label Editor",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.png",
+      "artifactName": "ZPL-Label-Editor-${version}-${arch}-${target}.${ext}"
+    },
+    "portable": {
+      "artifactName": "ZPL-Label-Editor-${version}-portable.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "ZPL-Label-Editor-${version}-setup.exe",
+      "shortcutName": "ZPL Label Editor"
+    }
   }
 }

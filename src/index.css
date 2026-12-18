@@ -49,8 +49,13 @@ body,
   gap: 8px;
   padding: 8px 12px;
   border-bottom: 1px solid var(--border);
-  -webkit-app-region: drag;
   min-height: 48px;
+}
+
+/* Only macOS uses a hidden title bar, so only there does the toolbar double as
+   the window's drag handle. Windows/Linux have a normal title bar. */
+:root[data-platform='darwin'] .toolbar {
+  -webkit-app-region: drag;
 }
 
 .toolbar button,
@@ -59,6 +64,11 @@ body,
 }
 
 .toolbar-traffic-light-spacer {
+  display: none;
+}
+
+:root[data-platform='darwin'] .toolbar-traffic-light-spacer {
+  display: block;
   width: 68px; /* room for macOS traffic lights with hiddenInset titlebar */
 }
 
@@ -320,7 +330,7 @@ input[type='number'] {
 .zpl-ref-row code {
   color: var(--accent);
   min-width: 28px;
-  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Cascadia Mono', monospace;
 }
 
 .zpl-ref-row span {
@@ -465,7 +475,7 @@ input[type='number'] {
   align-items: center;
   justify-content: center;
   color: var(--text-dim);
-  font-family: ui-monospace, monospace;
+  font-family: ui-monospace, Consolas, monospace;
 }
 
 .template-card-row {

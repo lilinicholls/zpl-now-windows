@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, dialog } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, nativeTheme } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -17,19 +17,37 @@ const templateStore = new Store<{ templates: TemplateRecord[] }>({
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const isMac = process.platform === 'darwin';
+
 function createWindow() {
+  // macOS gets the inset title bar and translucent sidebar. Windows and Linux
+  // don't support those options, so they get a standard framed window with an
+  // opaque background matching the app theme (see --bg in index.css).
+  const platformOptions: Electron.BrowserWindowConstructorOptions = isMac
+    ? {
+        titleBarStyle: 'hiddenInset',
+        trafficLightPosition: { x: 16, y: 17 },
+        vibrancy: 'sidebar',
+        backgroundColor: '#00000000',
+      }
+    : {
+        backgroundColor: nativeTheme.shouldUseDarkColors ? '#232326' : '#f2f2f4',
+        autoHideMenuBar: true,
+      };
+
   const win = new BrowserWindow({
     width: 1440,
     height: 900,
     minWidth: 1080,
     minHeight: 680,
-    titleBarStyle: 'hiddenInset',
-    trafficLightPosition: { x: 16, y: 17 },
-    vibrancy: 'sidebar',
-    backgroundColor: '#00000000',
+    title: 'ZPL Label Editor',
+    ...platformOptions,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
+      // Spellcheck makes Chromium fetch dictionaries from Google on Windows/Linux;
+      // this app is meant to make no network calls besides the printer.
+      spellcheck: false,
       sandbox: false,
     },
   });
@@ -80,7 +98,7 @@ app.whenReady().then(() => {
   });
 });
 
-// macOS-only tool, but this is still the conventional lifecycle.
+// Quit when the last window closes, except on macOS where apps stay in the Dock.
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
